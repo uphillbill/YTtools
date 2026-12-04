@@ -612,6 +612,37 @@ class OpenAIProvider(_HostedProvider):
         return ProviderHealth(name=self.name, available=True, message="Connected.", models=models)
 
 
+class OpenRouterProvider(OpenAIProvider):
+    """OpenRouter gateway. Its API is OpenAI-compatible, so completion, streaming,
+    JSON mode, and usage tracking are inherited; model ids are ``vendor/model``."""
+
+    name = "openrouter"
+    api_base = "https://openrouter.ai/api/v1"
+
+    def _headers(self) -> dict[str, str]:
+        # Optional attribution headers OpenRouter uses for app rankings.
+        return {
+            **super()._headers(),
+            "HTTP-Referer": "https://github.com/nicholsbill/YTtools",
+            "X-Title": "YTtools",
+        }
+
+    async def embed(self, texts: list[str], model: str | None = None) -> list[list[float]]:
+        raise LLMError(f"{self.name} embeddings are not supported; use Ollama for embeddings")
+
+    async def health_check(self) -> ProviderHealth:
+        if not self.api_key:
+            return ProviderHealth(name=self.name, available=False, message="No API key configured.")
+        try:
+            # /models is public, so /key is what actually validates the key.
+            await self._get_json(f"{self.api_base}/key", headers=self._headers())
+            data = await self._get_json(f"{self.api_base}/models", headers=self._headers())
+        except LLMError as error:
+            return ProviderHealth(name=self.name, available=False, message=str(error))
+        models = sorted(m["id"] for m in data.get("data", []) if m.get("id"))
+        return ProviderHealth(name=self.name, available=True, message="Connected.", models=models)
+
+
 class GeminiProvider(_HostedProvider):
     name = "gemini"
     api_base = "https://generativelanguage.googleapis.com/v1beta"
@@ -740,6 +771,12 @@ def build_provider(name: str, settings: Settings) -> LLMProvider:
         return GeminiProvider(
             llm.gemini.default_model, llm.gemini.api_key, concurrency=llm.concurrent_requests
         )
+    if name == "openrouter":
+        return OpenRouterProvider(
+            llm.openrouter.default_model,
+            llm.openrouter.api_key,
+            concurrency=llm.concurrent_requests,
+        )
     raise LLMError(f"Unknown provider: {name}")
 
 
@@ -753,7 +790,7 @@ def get_provider(settings: Settings, name: str | None = None) -> LLMProvider:
     return build_provider(name or settings.llm.default_provider, settings)
 
 
-PROVIDER_NAMES: tuple[str, ...] = ("ollama", "anthropic", "openai", "gemini")
+PROVIDER_NAMES: tuple[str, ...] = ("ollama", "anthropic", "openai", "gemini", "openrouter")
 
 # The hosted providers. Exported so tests can iterate them without spelling out
 # vendor names elsewhere in the codebase.
@@ -761,4 +798,5 @@ HOSTED_PROVIDER_CLASSES: tuple[type[_HostedProvider], ...] = (
     AnthropicProvider,
     OpenAIProvider,
     GeminiProvider,
+    OpenRouterProvider,
 )

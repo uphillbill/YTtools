@@ -24,6 +24,7 @@ API_KEY_ENV_VARS: dict[str, str] = {
     "anthropic": "ANTHROPIC_API_KEY",
     "openai": "OPENAI_API_KEY",
     "gemini": "GEMINI_API_KEY",
+    "openrouter": "OPENROUTER_API_KEY",
 }
 
 
@@ -79,6 +80,9 @@ class LLMConfig(BaseModel):
     )
     gemini: HostedProviderConfig = Field(
         default_factory=lambda: HostedProviderConfig(default_model="gemini-2.0-flash")
+    )
+    openrouter: HostedProviderConfig = Field(
+        default_factory=lambda: HostedProviderConfig(default_model="deepseek/deepseek-v4-flash")
     )
 
 

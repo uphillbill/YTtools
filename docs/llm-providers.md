@@ -13,11 +13,16 @@ three hosted providers, each calling its vendor's REST API directly over httpx
 | Anthropic | hosted | `claude-sonnet-4-5`   | Yes        | No (use Ollama)   |
 | OpenAI    | hosted | `gpt-4o`              | Yes        | Yes               |
 | Gemini    | hosted | `gemini-2.0-flash`    | Yes        | Yes               |
+| OpenRouter | hosted | `deepseek/deepseek-v4-flash` | Yes | No (use Ollama) |
 
 By default, embeddings are produced locally with Ollama using `nomic-embed-text`
 (768 dimensions). The embedding model is independent of the completion model.
 Anthropic ships no embeddings endpoint, so embedding requests there fall back to
 Ollama.
+
+OpenRouter is an OpenAI-compatible gateway to many vendors' models; its model
+ids take the form `vendor/model`. Cost estimates are not shown for OpenRouter
+models.
 
 The default models above are starting points. Pick a current model for your
 account on the Settings page; "Test connection" confirms the key works and fills
@@ -33,6 +38,7 @@ environment variable, then empty (which leaves the provider disabled).
 | Anthropic | `ANTHROPIC_API_KEY`  |
 | OpenAI    | `OPENAI_API_KEY`     |
 | Gemini    | `GEMINI_API_KEY`     |
+| OpenRouter | `OPENROUTER_API_KEY` |
 
 A key supplied through the environment is used at runtime but never written to
 `config.toml`.
@@ -62,6 +68,10 @@ default_model = "gpt-4o"
 [llm.gemini]
 api_key = ""
 default_model = "gemini-2.0-flash"
+
+[llm.openrouter]
+api_key = ""
+default_model = "deepseek/deepseek-v4-flash"
 ```
 
 The Settings page in the web UI edits these values and tests each provider's

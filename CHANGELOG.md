@@ -6,6 +6,11 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- OpenRouter as a hosted LLM provider (`OPENROUTER_API_KEY`), reusing the
+  OpenAI-compatible implementation. Default model `deepseek/deepseek-v4-flash`.
+
 ## [0.3.2] - 2026-05-24
 
 ### Security
